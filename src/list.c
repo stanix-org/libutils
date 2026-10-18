@@ -1,6 +1,6 @@
 #include <libutils/list.h>
 
-void utils_list_add_after(utils_list_t *list, utils_list_node_t *node, utils_list_node_t *before) {
+void utils_list_add_after(utils_list_t *list, utils_list_node_t *before, utils_list_node_t *node) {
 	if (!before) {
 		utils_list_prepend(list, node);
 		return;

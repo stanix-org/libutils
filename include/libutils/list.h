@@ -47,13 +47,13 @@ static inline void utils_list_append(utils_list_t *list, utils_list_node_t *node
 	list->last = node;
 }
 
-void utils_list_add_after(utils_list_t *list, utils_list_node_t *node, utils_list_node_t *before);
+void utils_list_add_after(utils_list_t *list, utils_list_node_t *before, utils_list_node_t *node);
 void utils_list_remove(utils_list_t *list, utils_list_node_t *node);
 utils_list_node_t *utils_list_pop_first(utils_list_t *list);
 utils_list_node_t *utils_list_pop_last(utils_list_t *list);
 
 static inline int utils_list_is_empty(utils_list_t *list) {
-	return list->first != NULL;
+	return list->first == NULL;
 }
 
 static inline int utils_list_is_in(utils_list_t *list, utils_list_node_t *node) {
