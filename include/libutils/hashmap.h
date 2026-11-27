@@ -1,10 +1,10 @@
 #ifndef LIBUTILS_HASHMAP_H
 #define LIBUTILS_HASHMAP_H
 
-#include "vector.h"
-#include "macro.h"
-#include <stdlib.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include "macro.h"
+#include "vector.h"
 
 typedef unsigned int utils_hash_t;
 typedef utils_hash_t (*utils_hash_func_t)(const void *data);
@@ -51,8 +51,8 @@ static inline int utils_hashmap_init(utils_hashmap_t *hashmap, size_t capacity, 
 	memset(hashmap->vectors, 0, sizeof(utils_vector_t) * capacity);
 	hashmap->capacity = capacity;
 	hashmap->hash = hash;
-	hashmap->cmp  = cmp;
-	hashmap->destroy_key     = destroy_key;
+	hashmap->cmp = cmp;
+	hashmap->destroy_key = destroy_key;
 	hashmap->destroy_element = destroy_element;
 	return 0;
 }
@@ -90,13 +90,13 @@ static inline void utils_hashmap_add(utils_hashmap_t *hashmap, const void *key, 
 	utils_vector_typed_foreach (utils_hashmap_entry_t, entry, vector) {
 		if (utils_hashmap_equal(hashmap, entry->key, key)) {
 			utils_hashmap_destroy_element(hashmap, entry->element);
-			entry->element = (void*)element;
+			entry->element = (void *)element;
 			return;
 		}
 	}
 	utils_hashmap_entry_t entry = {
-		.key = (void*)key,
-		.element = (void*)element,
+		.key = (void *)key,
+		.element = (void *)element,
 	};
 	utils_vector_push_back(vector, &entry);
 }
@@ -108,7 +108,7 @@ static inline int utils_hashmap_remove(utils_hashmap_t *hashmap, const void *key
 		if (utils_hashmap_equal(hashmap, entry->key, key)) {
 			utils_hashmap_destroy_key(hashmap, entry->key);
 			utils_hashmap_destroy_element(hashmap, entry->element);
-			if (i != vector->count - 1) memcpy(entry, utils_vector_at(vector, vector->count-1), sizeof(utils_hashmap_entry_t));
+			if (i != vector->count - 1) memcpy(entry, utils_vector_at(vector, vector->count - 1), sizeof(utils_hashmap_entry_t));
 			utils_vector_pop_back(vector, NULL);
 			if (vector->count == 0) utils_vector_destroy(vector);
 			return 1;
@@ -119,9 +119,10 @@ static inline int utils_hashmap_remove(utils_hashmap_t *hashmap, const void *key
 
 
 // foreach macro from hell
-#define utils_hashmap_foreach(_key, _element, _hashmap) for(size_t i=0; i<(_hashmap)->capacity; i++) \
-for (size_t j=0; j<(_hashmap)->vectors[i].count; j++) \
-for (long _key      = ((utils_hashmap_entry_t*)((_hashmap)->vectors[i].data))[j].key    , _1=1; _1; _1=0)\
-for (void *_element = ((utils_hashmap_entry_t*)((_hashmap)->vectors[i].data))[j].element, *_2=(void*)1; _2; _2=NULL)
+#define utils_hashmap_foreach(_key, _element, _hashmap) \
+	for (size_t i = 0; i < (_hashmap)->capacity; i++) \
+		for (size_t j = 0; j < (_hashmap)->vectors[i].count; j++) \
+			for (long _key = ((utils_hashmap_entry_t *)((_hashmap)->vectors[i].data))[j].key, _1 = 1; _1; _1 = 0) \
+				for (void *_element = ((utils_hashmap_entry_t *)((_hashmap)->vectors[i].data))[j].element, *_2 = (void *)1; _2; _2 = NULL)
 
 #endif

@@ -1,8 +1,8 @@
 #ifndef LIBUTILS_SHASHMAP_H
 #define LIBUTILS_SHASHMAP_H
 
-#include "hashmap.h"
 #include <string.h>
+#include "hashmap.h"
 
 typedef utils_hashmap_t utils_shashmap_t;
 
