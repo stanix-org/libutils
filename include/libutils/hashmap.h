@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include "macro.h"
 #include "vector.h"
 
@@ -45,16 +46,16 @@ static inline void utils_hashmap_destroy_element(utils_hashmap_t *hashmap, void 
 	}
 }
 
-static inline int utils_hashmap_init(utils_hashmap_t *hashmap, size_t capacity, utils_hash_func_t hash, utils_cmp_func_t cmp, utils_destroy_func_t destroy_key, utils_destroy_func_t destroy_element) {
+static inline bool utils_hashmap_init(utils_hashmap_t *hashmap, size_t capacity, utils_hash_func_t hash, utils_cmp_func_t cmp, utils_destroy_func_t destroy_key, utils_destroy_func_t destroy_element) {
 	hashmap->vectors = malloc(sizeof(utils_vector_t) * capacity);
-	if (!hashmap->vectors) return -1;
+	if (!hashmap->vectors) return false;
 	memset(hashmap->vectors, 0, sizeof(utils_vector_t) * capacity);
 	hashmap->capacity = capacity;
 	hashmap->hash = hash;
 	hashmap->cmp = cmp;
 	hashmap->destroy_key = destroy_key;
 	hashmap->destroy_element = destroy_element;
-	return 0;
+	return true;
 }
 
 static inline void utils_hashmap_destroy(utils_hashmap_t *hashmap) {
@@ -82,7 +83,7 @@ static inline void *utils_hashmap_get(utils_hashmap_t *hashmap, const void *key)
 	return NULL;
 }
 
-static inline void utils_hashmap_add(utils_hashmap_t *hashmap, const void *key, const void *element) {
+static inline bool utils_hashmap_add(utils_hashmap_t *hashmap, const void *key, const void *element) {
 	utils_vector_t *vector = &hashmap->vectors[utils_hashmap_hash(hashmap, key)];
 	if (vector->count == 0) {
 		utils_vector_init(vector, sizeof(utils_hashmap_entry_t));
@@ -91,18 +92,18 @@ static inline void utils_hashmap_add(utils_hashmap_t *hashmap, const void *key, 
 		if (utils_hashmap_equal(hashmap, entry->key, key)) {
 			utils_hashmap_destroy_element(hashmap, entry->element);
 			entry->element = (void *)element;
-			return;
+			return true;
 		}
 	}
 	utils_hashmap_entry_t entry = {
 		.key = (void *)key,
 		.element = (void *)element,
 	};
-	utils_vector_push_back(vector, &entry);
+	return utils_vector_push_back(vector, &entry) != NULL;
 }
 
 
-static inline int utils_hashmap_remove(utils_hashmap_t *hashmap, const void *key) {
+static inline bool utils_hashmap_remove(utils_hashmap_t *hashmap, const void *key) {
 	utils_vector_t *vector = &hashmap->vectors[utils_hashmap_hash(hashmap, key)];
 	utils_vector_typed_indexed_foreach (utils_hashmap_entry_t, entry, i, vector) {
 		if (utils_hashmap_equal(hashmap, entry->key, key)) {
@@ -111,10 +112,10 @@ static inline int utils_hashmap_remove(utils_hashmap_t *hashmap, const void *key
 			if (i != vector->count - 1) memcpy(entry, utils_vector_at(vector, vector->count - 1), sizeof(utils_hashmap_entry_t));
 			utils_vector_pop_back(vector, NULL);
 			if (vector->count == 0) utils_vector_destroy(vector);
-			return 1;
+			return true;
 		}
 	}
-	return 0;
+	return false;
 }
 
 
