@@ -26,24 +26,38 @@ static inline void utils_vector_destroy(utils_vector_t *vector) {
 }
 
 static inline void *utils_vector_at(utils_vector_t *vector, size_t index) {
-	return (index < vector->count) ? (char *)vector->data + index * vector->element_size : NULL;
+	utils_assert(index < vector->count);
+	return (char *)vector->data + index * vector->element_size;
+}
+
+static inline void *utils_vector_grow_multiple(utils_vector_t *vector, size_t n) {
+	if (vector->count + n > vector->capacity) {
+		size_t new_capacity = vector->capacity * 2 + n;
+		void *new_data = realloc(vector->data, new_capacity * vector->element_size);
+		if (!new_data) return NULL;
+		vector->capacity = new_capacity;
+		vector->data     = new_data;
+	}
+
+	void *ptr = (char *)vector->data + vector->count * vector->element_size;
+	vector->count += n;
+	return ptr;
+}
+
+static inline void *utils_vector_grow(utils_vector_t *vector) {
+	return utils_vector_grow_multiple(vector, 1);
+}
+
+static inline void *utils_vector_push_back_multiple(utils_vector_t *vector, const void *elements, size_t n) {
+	utils_assert(elements);
+	void *ptr = utils_vector_grow_multiple(vector, n);
+	memcpy(ptr, elements, vector->element_size * n);
+	return ptr;
 }
 
 static inline void *utils_vector_push_back(utils_vector_t *vector, const void *element) {
-	if (vector->count == vector->capacity) {
-		if (vector->capacity == 0) {
-			vector->capacity = 1;
-		} else {
-			vector->capacity *= 2;
-		}
-		void *new_data = realloc(vector->data, vector->capacity * vector->element_size);
-		if (!new_data) return NULL;
-		vector->data = new_data;
-	}
-
-	void *ptr = (char *)vector->data + ((vector->count++) * vector->element_size);
-	memcpy(ptr, element, vector->element_size);
-	return ptr;
+	utils_assert(element);
+	return utils_vector_push_back_multiple(vector, element, 1);
 }
 
 static inline int utils_vector_pop_back(utils_vector_t *vector, void *element) {
