@@ -28,12 +28,18 @@ static inline const char *utils_string_to_cstr(utils_string_t *string) {
 	return string->vector.data;
 }
 
-static inline bool utils_string_append_char(utils_string_t *string, char c) {
-	return utils_vector_push_back(&string->vector, &c) != NULL;
+static inline bool utils_string_append_buf(utils_string_t *string, const char *buf, size_t size) {
+	char *ptr = utils_vector_grow_multiple(&string->vector, size);
+	if (!ptr) return false;
+	ptr--;
+
+	memcpy(ptr, buf, size);
+	ptr[size] = '\0';
+	return true;
 }
 
-static inline bool utils_string_append_buf(utils_string_t *string, const char *buf, size_t size) {
-	return utils_vector_push_back_multiple(&string->vector, buf, size) != NULL;
+static inline bool utils_string_append_char(utils_string_t *string, char c) {
+	return utils_string_append_buf(string, &c, sizeof(c));
 }
 
 static inline bool utils_string_append_cstr(utils_string_t *string, const char *cstr) {
