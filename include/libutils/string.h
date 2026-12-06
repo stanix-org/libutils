@@ -14,6 +14,11 @@ static inline bool utils_string_init(utils_string_t *string) {
 	return utils_vector_push_back(&string->vector, &null) != NULL;
 }
 
+static inline bool utils_string_init_from_cstr(utils_string_t *string, const char *cstr) {
+	utils_vector_init(&string->vector, sizeof(char));
+	return utils_vector_push_back_multiple(&string->vector, cstr, strlen(cstr) + 1) != NULL;
+}
+
 static inline void utils_string_destroy(utils_string_t *string) {
 	utils_vector_destroy(&string->vector);
 }
